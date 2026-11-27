@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ROV Standings Overlay</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,400;0,600;0,700;0,800;1,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/overlay.css">
+</head>
+<body>
+<div id="stage">
+  <div id="bg"></div>
+  <div class="wrap">
+    <div class="title" id="title"></div>
+    <div class="banner"><span id="sub"></span></div>
+    <div class="gbar" id="group"></div>
+    <div class="cols"><div></div><div>TEAM</div><div>MATCH</div><div>WIN-LOSE</div><div>GD</div><div class="tl">AVG. WIN TIME</div><div>POINTS</div></div>
+    <div class="rows" id="rows"></div>
+  </div>
+</div>
+<script src="/overlay.js"></script>
+<script>
+(function () {
+  var PITCH = 90;
+  var rowsEl = document.getElementById('rows');
+  var els = {};
+  function fmt(s) { var m = Math.floor(s / 60), x = s % 60; return m + ':' + (x < 10 ? '0' : '') + x; }
+  function make() {
+    var d = document.createElement('div');
+    d.className = 'row';
+    d.innerHTML = '<div class="rk"></div><div class="team"><span class="logo"></span><span class="nmw"><span class="nm"></span><span class="fn"></span></span></div>' +
+      '<div class="c m"></div><div class="c wl"></div><div class="c gd"></div><div class="c tl"></div><div class="c pts"></div>';
+    rowsEl.appendChild(d);
+    return d;
+  }
+  var lastD = null;
+  function render(d) {
+    lastD = d;
+    var st = d.state, n = d.table.length;
+    var k = Math.min(1, 800 / Math.max(1, n * PITCH - 10));   // ทีมเยอะ: ย่อแถวให้พอดีจอ
+    rowsEl.style.height = Math.max(0, n * PITCH - 10) + 'px';
+    rowsEl.style.width = (100 / k) + '%';
+    rowsEl.style.transformOrigin = 'top left';
+    rowsEl.style.transform = k < 1 ? 'scale(' + k + ')' : '';
+    document.getElementById('title').textContent = st.title;
+    document.getElementById('sub').textContent = st.sub;
+    document.getElementById('group').textContent = st.group;
+    var wrap = document.querySelector('.wrap'), showTl = st.showTimeline !== false;
+    wrap.style.setProperty('--cols', showTl ? '70px 1fr 130px 160px 110px 210px 150px' : '70px 1fr 130px 160px 110px 150px');
+    wrap.classList.toggle('notl', !showTl);
+    var seen = {};
+    d.table.forEach(function (t) {
+      seen[t.id] = 1;
+      var el = els[t.id];
+      if (!el) {
+        el = els[t.id] = make();
+        el.style.transform = 'translateY(' + (t.pos * PITCH) + 'px)';
+        void el.offsetWidth; // ให้ตำแหน่งแรกไม่เล่นอนิเมชัน
+        el.classList.add('on');
+      }
+      var q = function (s) { return el.querySelector(s); };
+      window.Ov.setColor(el, t.color);
+      q('.rk').textContent = t.pos + 1;
+      q('.nm').textContent = t.name;
+      var fn = q('.fn');
+      fn.textContent = t.full || ''; fn.style.display = t.full ? '' : 'none';
+      window.Ov.fit(q('.nm'), 40, 20);
+      if (t.full) window.Ov.fit(fn, 22, 12);
+      window.Ov.setLogo(q('.logo'), t.logo, t.name);
+      q('.m').textContent = t.match;
+      q('.wl').textContent = t.gw + '-' + t.gl;
+      q('.tl').textContent = t.tl === null ? '-' : fmt(Math.round(t.tl));
+      q('.gd').textContent = t.gd;
+      q('.pts').textContent = t.pts;
+      el.style.transform = 'translateY(' + (t.pos * PITCH) + 'px)';
+    });
+    Object.keys(els).forEach(function (id) { if (!seen[id]) { rowsEl.removeChild(els[id]); delete els[id]; } });
+  }
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { if (lastD) render(lastD); });
+  window.Ov.start(render);
+})();
+</script>
+</body>
+</html>

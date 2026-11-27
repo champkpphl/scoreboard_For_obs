@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ROV Round Overlay</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,400;0,600;0,700;0,800;1,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/overlay.css">
+</head>
+<body>
+<div id="stage">
+  <div id="bg"></div>
+  <div class="wrap">
+    <div class="title" id="title"></div>
+    <div class="banner"><span id="sub"></span></div>
+    <div class="mlist" id="list"></div>
+  </div>
+</div>
+<script src="/overlay.js"></script>
+<script>
+(function () {
+  var listEl = document.getElementById('list');
+  var m = location.pathname.match(/\/round\/(\d+)$/);
+  var q = location.search.match(/[?&]r=(\d+)/);
+  var fixed = m ? +m[1] : (q ? +q[1] : 0);
+
+  function team(t, right) {
+    var d = document.createElement('div');
+    d.className = 'tm' + (right ? ' r' : '');
+    var lg = document.createElement('span');
+    lg.className = 'logo';
+    var nm = document.createElement('span');
+    nm.className = 'nm';
+    nm.textContent = t.name;
+    window.Ov.setColor(d, t.color);
+    var w = document.createElement('span');
+    w.className = 'nmw';
+    w.appendChild(nm);
+    if (t.full) {
+      var fn = document.createElement('span');
+      fn.className = 'fn';
+      fn.textContent = t.full;
+      w.appendChild(fn);
+    }
+    d.appendChild(lg);
+    d.appendChild(w);
+    window.Ov.setLogo(lg, t.logo, t.name);
+    return d;
+  }
+  function score(v) { var d = document.createElement('div'); d.className = 'sc'; d.textContent = v === null ? '-' : v; return d; }
+
+  function render(d) {
+    var st = d.state, by = {};
+    d.table.forEach(function (t) { by[t.id] = t; });
+    var r = Math.max(1, Math.min(fixed || st.round, st.rounds.length || 1));
+    var rd = st.rounds[r - 1], ms = rd ? rd.matches : [];
+    var bos = [];
+    ms.forEach(function (x) { if (bos.indexOf(x.bo) < 0) bos.push(x.bo); });
+    bos.sort();
+    document.getElementById('title').textContent = st.scheduleTitle;
+    document.getElementById('sub').textContent = ((rd && rd.label) || 'MATCH ' + r) + (bos.length ? ' · Best of ' + bos.join('/') : '');
+    var k = Math.min(1, 800 / Math.max(1, ms.length * 186 - 26));   // คู่เยอะ: ย่อให้พอดีจอ
+    listEl.style.width = (100 / k) + '%';
+    listEl.style.transformOrigin = 'top left';
+    listEl.style.transform = k < 1 ? 'scale(' + k + ')' : '';
+    var frag = document.createDocumentFragment();
+    ms.forEach(function (x) {
+      if (!by[x.a] || !by[x.b]) return;
+      var card = document.createElement('div');
+      card.className = 'mcard';
+      var vs = document.createElement('div');
+      vs.className = 'vs';
+      vs.textContent = 'VS';
+      var bo = document.createElement('small');
+      bo.textContent = 'BO' + x.bo;
+      vs.appendChild(bo);
+      card.appendChild(team(by[x.a], false));
+      card.appendChild(score(x.sa));
+      card.appendChild(vs);
+      card.appendChild(score(x.sb));
+      card.appendChild(team(by[x.b], true));
+      frag.appendChild(card);
+    });
+    listEl.textContent = '';
+    listEl.appendChild(frag);
+    Array.prototype.forEach.call(listEl.querySelectorAll('.nm'), function (e) { window.Ov.fit(e, 46, 20); });
+    Array.prototype.forEach.call(listEl.querySelectorAll('.fn'), function (e) { window.Ov.fit(e, 26, 14); });
+  }
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { if (window.__d) render(window.__d); });
+  window.Ov.start(function (d) { window.__d = d; render(d); });
+})();
+</script>
+</body>
+</html>

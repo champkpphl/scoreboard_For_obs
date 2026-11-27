@@ -1,0 +1,852 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ROV Standings - แอดมิน</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0f1222;color:#e8eaf6;font:17px/1.5 'Kanit','Noto Sans Thai',Tahoma,sans-serif}
+header{position:sticky;top:0;z-index:10;background:#171b33;border-bottom:3px solid #e8334a;padding:10px 20px 0}
+.hrow{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header h1{margin:0;font-size:21px;flex:1;min-width:240px}
+#st{font-size:15px;color:#8fe388}
+.tabs{display:flex;gap:6px;margin-top:8px;overflow-x:auto}
+.tabs button{border-radius:8px 8px 0 0;border-bottom:0;padding:10px 22px;font-size:18px;font-weight:600;white-space:nowrap;background:#222850}
+.tabs button.on{background:#e8334a;border-color:#e8334a}
+main{max-width:1240px;margin:0 auto;padding:18px 20px 70px}
+.pane{display:none}.pane.on{display:block}
+h2{margin:0 0 12px;font-size:19px;color:#ff8a98}
+.card{background:#171b33;border:1px solid #2a3057;border-radius:12px;padding:16px 18px;margin-bottom:16px}
+label{display:flex;flex-direction:column;gap:5px;font-size:15px;color:#aab1d6}
+input[type=text],input[type=number]{background:#0f1222;border:1px solid #3a4170;border-radius:8px;color:#fff;padding:10px 12px;font:inherit;width:100%}
+input:focus{outline:2px solid #ff3b4e;border-color:transparent}
+button,.btn{font:inherit;color:#fff;background:#2a3057;border:1px solid #444b7e;border-radius:8px;padding:6px 12px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;user-select:none}
+button:hover,.btn:hover{background:#3a4170}
+button:active{transform:scale(.96)}
+button.danger{background:#7a1426;border-color:#c8102e}
+.note{color:#8a91b8;font-size:14px;margin:8px 0 0}
+
+/* ผลแมตช์ */
+.cols2{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:18px;align-items:start}
+.rtabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px;margin-bottom:14px}
+.rt{flex-direction:column;gap:0;padding:6px 2px;font-size:16px;font-weight:700;line-height:1.2}
+.rt small{font-size:13px;font-weight:500;color:#aab1d6}
+.rt.full small{color:#8fe388}
+.rt.on{background:#e8334a;border-color:#ff8a98}
+.rt.on small{color:#fff}
+.mc{background:#171b33;border:1px solid #2a3057;border-radius:12px;padding:16px;margin-bottom:14px}
+.mt{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+.tn{font-size:26px;font-weight:700;display:flex;align-items:center;gap:10px;min-width:0}
+.tn .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tn.right{justify-content:flex-end;text-align:right;flex-direction:row-reverse}
+.tn.win .nm{color:#8fe388}
+.dot{width:18px;height:18px;border-radius:50%;flex:none;border:2px solid rgba(255,255,255,.5)}
+.srow{grid-column:1/-1;display:flex;align-items:center;justify-content:space-around;gap:12px;margin-top:10px}
+.sg{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
+.sl{display:none;width:100%;text-align:center;font-weight:700;font-size:18px}
+button.pm{touch-action:manipulation;-webkit-tap-highlight-color:transparent;line-height:1;padding:0;font-weight:800;border-radius:10px}
+.pm.plus{width:72px;height:58px;font-size:38px;background:#1f8a4c;border-color:#34d27b}
+.pm.minus{width:56px;height:58px;font-size:34px;background:#4a2030;border-color:#8a3a55}
+.pm.plus:hover{background:#27a65a}
+.pm:active{transform:scale(.92)}
+.sv{width:60px;text-align:center;font-size:46px;font-weight:800;color:#ff6b7a;line-height:1}
+.sv.empty{color:#556}
+.colon{text-align:center;font-size:40px;color:#8a91b8}
+.qk{display:flex;gap:8px;margin-top:10px;justify-content:center;flex-wrap:wrap;align-items:center}
+.qk .lbl{color:#8a91b8;font-size:14px}
+.qk button{min-width:72px;padding:7px 12px;font-size:17px;font-weight:700;touch-action:manipulation}
+.qk button.on{background:#e8334a;border-color:#ff8a98}
+table{width:100%;border-collapse:collapse}
+.pv th{font-size:14px;color:#aab1d6;font-weight:500;padding:6px 4px;text-align:center}
+.pv td{padding:9px 4px;text-align:center;font-size:19px;border-top:1px solid #2a3057}
+.pv td:nth-child(2),.pv th:nth-child(2){text-align:left}
+.pv .pts{color:#ff6b7a;font-weight:800;font-size:22px}
+.pv .nm{display:flex;align-items:center;gap:8px}
+aside{position:sticky;top:120px}
+
+/* ทีม & สี */
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
+.tc{background:#171b33;border:1px solid #2a3057;border-radius:12px;padding:14px;border-left:10px solid var(--c)}
+.th{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.th b{font-size:24px;color:#ff8a98;width:30px}
+.th input{font-size:21px;font-weight:600}
+.cr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.lbl2{color:#aab1d6;font-size:15px;width:84px}
+input[type=color]{width:44px;height:36px;padding:2px;border-radius:8px;background:#0f1222;border:1px solid #3a4170;cursor:pointer}
+.sw{display:flex;gap:6px;flex-wrap:wrap}
+.swb{width:34px;height:34px;border-radius:50%;padding:0;border:2px solid rgba(255,255,255,.55)}
+.lg{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.logo{width:56px;height:56px;border-radius:50%;background:#0f1222;border:1px solid #3a4170;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#8a91b8;font-size:13px}
+.logo img{width:100%;height:100%;object-fit:contain}
+.adj{display:flex;align-items:center;gap:8px}
+.adj span.v{width:60px;text-align:center;font-size:26px;font-weight:800}
+.adj button{width:38px;height:38px;font-size:22px;padding:0}
+
+/* ตั้งค่า */
+.g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.chk{flex-direction:row;align-items:center;gap:12px;color:#e8eaf6;font-size:18px}
+.chk input{width:26px;height:26px}
+.row2{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* OBS */
+.links{display:grid;gap:8px}
+.link{display:flex;gap:8px;align-items:center}
+.link code{flex:1;background:#0f1222;border:1px solid #2a3057;border-radius:8px;padding:8px 12px;overflow:auto;white-space:nowrap}
+.link span{width:150px;color:#aab1d6;font-size:15px}
+.frames{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:16px}
+.fr{position:relative;width:100%;background:#000;border:1px solid #2a3057;border-radius:8px;overflow:hidden}
+.fr iframe{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;transform-origin:0 0}
+
+@media(max-width:980px){.cols2{grid-template-columns:1fr}aside{position:static}}
+@media(max-width:760px){
+  .tn{font-size:22px}
+  .srow{flex-direction:column;gap:16px}
+  .colon{display:none}
+  .sl{display:block}
+  .pm.plus{width:68px;height:54px}.pm.minus{width:52px;height:54px}.sv{width:54px;font-size:42px}
+  .qk button{min-width:64px}
+  .rt{font-size:15px}.rt small{display:none}
+  .link{flex-wrap:wrap}.link span{width:100%}
+}
+.rt.add{background:#1f8a4c;border-color:#34d27b}
+select{background:#0f1222;border:1px solid #3a4170;border-radius:8px;color:#fff;padding:9px 10px;font:inherit;max-width:100%}
+.mh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.mh b{color:#ff8a98;margin-right:4px}
+.mh select{flex:1;min-width:110px}
+.mh select[data-bo]{flex:none;min-width:0}
+.mh span{color:#8a91b8;font-weight:700}
+#rbar .card{margin-bottom:14px;padding:12px 16px}
+.gm{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.gr{display:flex;gap:8px;align-items:center}
+.gr b{width:54px;color:#8a91b8;font-weight:600}
+.gr select{flex:1;min-width:0}
+.gr input{width:86px;text-align:center}
+.logrow{display:flex;gap:12px;padding:7px 0;border-top:1px solid #2a3057;font-size:15px}
+.logrow .lt{color:#8a91b8;min-width:150px;flex:none;font-variant-numeric:tabular-nums}
+#logList{max-height:68vh;overflow:auto}
+.mc.act{outline:2px solid #ff5d6c;outline-offset:2px}
+.navbar{position:sticky;bottom:0;z-index:5;display:flex;gap:10px;align-items:center;justify-content:space-between;background:#12162c;border:1px solid #3a4170;border-radius:12px;padding:10px 14px;margin-top:12px;box-shadow:0 -6px 18px rgba(0,0,0,.35)}
+.navbar button{padding:9px 16px;font-size:16px}
+.navbar button:disabled{opacity:.4;cursor:default}
+.navinfo{font-weight:700;font-size:16px;text-align:center}
+</style>
+<link rel="stylesheet" href="/admin-ui.css">
+</head>
+<body class="score-admin">
+<header>
+  <div class="hrow"><h1 id="ttl">ROV ทีมชาย · ตารางคะแนน</h1><span id="st">กำลังโหลด…</span></div>
+  <div class="tabs" id="tabs">
+    <button data-t="res">ผลแมตช์</button>
+    <button data-t="team">ทีม &amp; สี</button>
+    <button data-t="set">ตั้งค่า</button>
+    <button data-t="log">ประวัติ (Log)</button>
+    <button data-t="obs">ตัวอย่าง &amp; ลิงก์ OBS</button>
+  </div>
+</header>
+
+<main>
+  <!-- ผลแมตช์ -->
+  <div class="pane" id="p-res">
+    <div class="cols2">
+      <div>
+        <div class="card row2" style="margin-bottom:14px"><button id="bClr2" class="danger">รีเซ็ตสกอร์ทั้งหมด</button><span class="note" style="margin:0">ล้างสกอร์ ผู้ชนะ และเวลาทุกเกมในทุกแมตช์ (ทีมและคู่แข่งยังอยู่)</span></div>
+        <div class="rtabs" id="rtabs"></div>
+        <div id="rbar"></div>
+        <div id="matches"></div>
+        <div id="navbar" class="navbar"></div>
+        <p class="note">เลือก M แล้วเพิ่ม/ลบคู่ เลือกทีมและ Bo ของแต่ละคู่ · กด + / − หรือปุ่มลัดตามผลของ Bo นั้น · กด "ล้าง" = ยังไม่แข่ง · แมตช์ที่ยังแข่งไม่จบ (เช่น Bo3 ที่ 1-0) จะแสดงบน overlay แต่ไม่นับคะแนน · หน้า /round ใน OBS แสดงแมตช์ที่เลือกอยู่นี้</p>
+      </div>
+      <aside class="card">
+        <h2>ตารางคะแนนล่าสุด</h2>
+        <table class="pv"><thead><tr><th>#</th><th>TEAM</th><th>M</th><th>W-L</th><th>GD</th><th>AVG</th><th>PTS</th></tr></thead><tbody id="pv"></tbody></table>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ทีม & สี -->
+  <div class="pane" id="p-team">
+    <div class="card">
+      <h2>สีธีมและพื้นหลังของ Overlay</h2>
+      <div class="cr"><span class="lbl2">สีธีมหลัก</span><input type="color" id="accent"><div class="sw" id="accsw"></div></div>
+      <p class="note" style="margin:0 0 14px">เปลี่ยนสีแบนเนอร์ กรอบ และแถบสีของ overlay ทั้งหมด</p>
+      <div class="cr"><span class="lbl2">สีพื้นหลัง</span><input type="color" id="bgc"><div class="sw" id="bgsw"></div><button id="bgauto">อัตโนมัติ (ตามสีธีม)</button></div>
+      <div class="row2" style="margin-top:6px">
+        <label class="chk"><input type="checkbox" id="glow"> เอฟเฟกต์แสงสีตามสีธีม</label>
+        <label class="chk"><input type="checkbox" id="transp"> พื้นหลังโปร่งใส (ซ้อนบนวิดีโอใน OBS)</label>
+      </div>
+      <div class="cr"><span class="lbl2">ฟอนต์ทั่วไป</span><select data-k="theme.font"><option value="Kanit">Kanit</option><option value="Prompt">Prompt</option><option value="Sarabun">Sarabun</option><option value="Noto Sans Thai">Noto Sans Thai</option><option value="Mitr">Mitr</option><option value="Anuphan">Anuphan</option><option value="Bai Jamjuree">Bai Jamjuree</option><option value="Chakra Petch">Chakra Petch</option><option value="K2D">K2D</option><option value="IBM Plex Sans Thai">IBM Plex Sans Thai</option><option value="Athiti">Athiti</option><option value="Krub">Krub</option><option value="Pridi">Pridi</option><option value="custom">กำหนดเอง (ฟอนต์ในเครื่อง)</option></select></div>
+      <div class="cr"><span class="lbl2">ชื่อฟอนต์เอง</span><input type="text" data-k="theme.fontCustom" maxlength="60" placeholder="เช่น Tahoma (ใช้เมื่อเลือก กำหนดเอง)"></div>
+      <div class="cr"><span class="lbl2">ฟอนต์หัวข้อ</span><select data-k="theme.fontHead"><option value="same">ตามฟอนต์ทั่วไป</option><option value="Kanit">Kanit</option><option value="Prompt">Prompt</option><option value="Sarabun">Sarabun</option><option value="Noto Sans Thai">Noto Sans Thai</option><option value="Mitr">Mitr</option><option value="Anuphan">Anuphan</option><option value="Bai Jamjuree">Bai Jamjuree</option><option value="Chakra Petch">Chakra Petch</option><option value="K2D">K2D</option><option value="IBM Plex Sans Thai">IBM Plex Sans Thai</option><option value="Athiti">Athiti</option><option value="Krub">Krub</option><option value="Pridi">Pridi</option><option value="custom">กำหนดเอง (ฟอนต์ในเครื่อง)</option></select></div>
+      <div class="cr"><span class="lbl2">ชื่อฟอนต์เอง</span><input type="text" data-k="theme.fontHeadCustom" maxlength="60" placeholder="ใช้เมื่อเลือก กำหนดเอง"></div>
+      <p class="note">ฟอนต์ทั่วไปใช้กับชื่อทีมและตัวเลข · ฟอนต์หัวข้อใช้กับหัวเรื่อง แบนเนอร์ ชื่อกลุ่ม และหัวคอลัมน์ · ฟอนต์ที่ให้เลือกโหลดจาก Google Fonts (ต้องออนไลน์) · ฟอนต์ "กำหนดเอง" ต้องติดตั้งในเครื่องที่รัน OBS</p>
+    
+    </div>
+    <div class="card row2"><button id="addTeam">+ เพิ่มทีม</button><span class="note" style="margin:0">ลบทีมได้ที่การ์ดของแต่ละทีม (คู่แข่งที่มีทีมนั้นจะถูกลบด้วย) · โลโก้ที่อัปโหลดจะถูกปรับเป็น 500×500 px อัตโนมัติ (คงสัดส่วน เติมพื้นโปร่งใส)</span></div>
+    <div class="tgrid" id="teams"></div>
+  </div>
+
+  <!-- ตั้งค่า -->
+  <div class="pane" id="p-set">
+    <div class="card">
+      <h2>ข้อความบน Overlay</h2>
+      <div class="g4">
+        <label>หัวข้อใหญ่ (ตารางคะแนน)<input type="text" data-k="title"></label>
+        <label>แบนเนอร์ใต้หัวข้อ<input type="text" data-k="sub"></label>
+        <label>ชื่อกลุ่ม<input type="text" data-k="group"></label>
+        <label>หัวข้อหน้าแมตช์<input type="text" data-k="scheduleTitle"></label>
+      </div>
+    </div>
+    <div class="card">
+      <h2>กติกาคะแนน</h2>
+      <div class="g4">
+        <label>ชนะ<input type="number" data-k="rule.win" data-num="1"></label>
+        <label>เสมอ (Bo2 ที่ 1-1)<input type="number" data-k="rule.draw" data-num="1"></label>
+        <label>แพ้<input type="number" data-k="rule.loss" data-num="1"></label>
+      </div>
+      <div class="row2" style="margin-top:14px">
+        <label class="chk"><input type="checkbox" data-k="autoSort"> เรียงอันดับอัตโนมัติ (คะแนน → Avg. Win Time → GD → เกมที่ชนะ)</label>
+      </div>
+    </div>
+    <div class="card">
+      <h2>ฟอนต์เพิ่มเติม</h2>
+      <div class="row2"><input type="text" id="gfName" maxlength="60" placeholder="ชื่อใน Google Fonts เช่น Bebas Neue"><button id="addG">+ เพิ่มจาก Google Fonts</button></div>
+      <div class="row2" style="margin-top:10px"><input type="text" id="fontName" maxlength="60" placeholder="ตั้งชื่อฟอนต์ (เว้นว่าง = ใช้ชื่อไฟล์)"><input type="file" id="fontFile" accept=".ttf,.otf,.woff,.woff2" style="display:none"><button id="upF">อัปโหลดไฟล์ฟอนต์</button></div>
+      <div id="cfList" style="margin-top:10px"></div>
+      <p class="note">อัปโหลดได้ .ttf .otf .woff .woff2 (ไม่เกิน 8 MB) เก็บในโฟลเดอร์ data/fonts ใช้ออฟไลน์ได้ · ฟอนต์จาก Google Fonts ต้องพิมพ์ชื่อให้ตรงและต้องออนไลน์ · ฟอนต์ที่เพิ่มแล้วจะไปอยู่ในรายการเลือกฟอนต์ด้านบน</p>
+    </div>
+    <div class="card">
+      <h2>โครงสร้างการแข่งขัน</h2>
+      <div class="g4">
+        <label>Bo เริ่มต้นของแมตช์/คู่ที่เพิ่มใหม่<select data-k="defaultBo" data-num="1"><option value="1">Bo1</option><option value="2">Bo2</option><option value="3">Bo3</option><option value="5">Bo5</option></select></label>
+      </div>
+      <div class="g4" style="margin-top:12px"><label>ตัวหารของ Avg. Win Time (0 = หารด้วยจำนวนเกมที่ชนะ)<input type="number" min="0" max="99" data-k="timelineDiv" data-num="1"></label></div>
+      <div class="row2" style="margin-top:10px"><label class="chk"><input type="checkbox" data-k="showTimeline"> แสดงคอลัมน์ Avg. Win Time บน overlay</label></div>
+      <p class="note">Avg. Win Time = ผลรวมเวลาของเกมที่ทีมนั้นชนะ ÷ จำนวนเกมที่ชนะ (ตั้งตัวหารเป็นเลขอื่นเพื่อหารด้วยเลขคงที่ เช่น 2) · ใส่เวลาแต่ละเกมได้ในแท็บ "ผลแมตช์" · แต้มเท่ากัน ทีมที่เวลาเฉลี่ยน้อยกว่าจะอยู่อันดับสูงกว่า · ทีมที่ยังไม่มีเวลาจะอยู่หลัง · นับเฉพาะแมตช์ที่จบแล้ว</p>
+      <div class="row2" style="margin-top:14px"><button id="bRR" class="danger">สร้างตารางพบกันหมดจากทีมทั้งหมด</button></div>
+      <p class="note">เพิ่ม/ลบแมตช์และคู่แข่งทำในแท็บ "ผลแมตช์" · เพิ่ม/ลบทีมทำในแท็บ "ทีม &amp; สี" · ปุ่มสร้างตารางจะแทนที่แมตช์ทั้งหมดที่มี</p>
+    </div>
+    <div class="card">
+      <h2>ข้อมูล</h2>
+      <div class="row2">
+        <a class="btn" href="/api/export" download>ส่งออก JSON</a>
+        <button id="bImp">นำเข้า JSON</button>
+        <button id="bClr" class="danger">รีเซ็ตสกอร์ทั้งหมด</button>
+        <button id="bAll" class="danger">รีเซ็ตทั้งหมด</button>
+        <input type="file" id="file" accept=".json" hidden>
+      </div>
+    </div>
+  </div>
+
+  <!-- OBS -->
+  <div class="pane" id="p-log">
+    <div class="card">
+      <div class="row2"><h2 style="margin:0">ประวัติการแก้ไข</h2><span class="note" id="logn" style="margin:0"></span><span style="flex:1"></span>
+        <button id="logR">รีเฟรช</button><button id="logD">ดาวน์โหลด .txt</button><button id="logC" class="danger">ล้างประวัติ</button></div>
+      <div id="logList" style="margin-top:12px"></div>
+      <p class="note">บันทึกการแก้ไขในฐานข้อมูลพร้อมชื่อผู้ใช้ · หน้านี้รีเฟรชเองทุก 5 วินาที</p>
+    </div>
+  </div>
+  <div class="pane" id="p-obs">
+    <div class="card">
+      <h2>ลิงก์สำหรับ OBS (Browser Source ขนาด 1920×1080)</h2>
+      <div class="links" id="links"></div>
+      <div class="row2" id="savePages">
+        <button type="button" data-save-page="round">บันทึกผลรอบที่เลือก (HTML)</button>
+        <button type="button" data-save-page="standings">บันทึกตารางคะแนน (HTML)</button>
+        <button type="button" data-save-page="round.png">ดาวน์โหลดผลรอบที่เลือก (PNG)</button>
+        <button type="button" data-save-page="standings.png">ดาวน์โหลดตารางคะแนน (PNG)</button>
+      </div>
+      <p class="note">ต่อท้าย <b>?bg=0</b> ถ้าต้องการพื้นหลังโปร่งใส</p>
+    </div>
+    <div class="card">
+      <h2>ตัวอย่างสด</h2>
+      <div class="frames">
+        <div class="fr"><iframe data-src="/standings" title="standings"></iframe></div>
+        <div class="fr"><iframe data-src="/round" title="round"></iframe></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+var BGPRESETS = ['#0a0610', '#000000', '#101a33', '#0f2a1d', '#2a0a14', '#1b1b1b', '#2d1b4e', '#00b140', '#ffffff'];
+var PRESETS = ['#ff3b4e', '#ff7a1a', '#ffd34d', '#34d27b', '#19b8d6', '#3b82ff', '#8b5cf6', '#ec4899', '#f5f5f5', '#9aa3bd'];
+var S = null, T = [], tab = 'res';
+var $ = function (s, r) { return (r || document).querySelector(s); };
+var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function getp(o, k) { return k.split('.').reduce(function (a, c) { return a == null ? a : a[c]; }, o); }
+function setp(o, k, v) { var a = k.split('.'), l = a.pop(); a.reduce(function (x, c) { return x[c]; }, o)[l] = v; }
+function tcol(i) { return S.teams[i].color || S.theme.accent; }
+var NEED = { 1: 1, 2: 2, 3: 2, 5: 3 };
+function tm(id) { return S.teams.find(function (t) { return t.id === id; }) || { id: id, name: '?', color: '' }; }
+function tcolId(id) { return tm(id).color || S.theme.accent; }
+function RES(bo) {
+  if (bo === 1) return [[1, 0], [0, 1]];
+  if (bo === 2) return [[2, 0], [1, 1], [0, 2]];
+  var w = NEED[bo], r = [], l;
+  for (l = 0; l < w; l++) r.push([w, l]);
+  for (l = w - 1; l >= 0; l--) r.push([l, w]);
+  return r;
+}
+function maxG(bo) { return { 1: 1, 2: 2, 3: 3, 5: 5 }[bo]; }
+function ensureGames(m) {
+  var n = maxG(m.bo), g = Array.isArray(m.games) ? m.games.slice(0, n) : [];
+  while (g.length < n) g.push({ w: '', t: null });
+  m.games = g;
+}
+// ให้ผู้ชนะรายเกมตรงกับสกอร์ (เช่น 1-1 = เกม1 A ชนะ เกม2 B ชนะ) แก้ผู้ชนะรายเกมเองได้ภายหลัง
+function syncGames(m) {
+  ensureGames(m);
+  if (m.sa === null || m.sb === null) { m.games.forEach(function (g) { g.w = ''; }); return; }
+  var ca = 0, cb = 0; m.games.forEach(function (g) { if (g.w === 'a') ca++; if (g.w === 'b') cb++; });
+  if (ca === m.sa && cb === m.sb) return;
+  var i = 0; m.games.forEach(function (g) { g.w = ''; });
+  for (var a = 0; a < m.sa && i < m.games.length; a++) m.games[i++].w = 'a';
+  for (var b = 0; b < m.sb && i < m.games.length; b++) m.games[i++].w = 'b';
+}
+function fmtT(s) { if (s === null || s === undefined) return ''; return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+function parseT(v) {   // '' -> null, 'm:ss' -> วินาที, ผิดรูปแบบ -> undefined
+  v = String(v).trim(); if (!v) return null;
+  var x = /^(\d{1,3})[:.](\d{1,2})$/.exec(v);
+  if (!x || +x[2] > 59) return undefined;
+  return +x[1] * 60 + +x[2];
+}
+function gameRows(m, i, A, B) {
+  return '<div class="gm"><span class="lbl">เวลาแต่ละเกม (mm:ss) · เลือกผู้ชนะของเกมนั้น แล้วใส่เวลา</span>' + m.games.map(function (g, k) {
+    return '<div class="gr"><b>เกม ' + (k + 1) + '</b><select data-gi="' + i + '" data-gk="' + k + '"><option value="">ผู้ชนะ –</option>' +
+      '<option value="a"' + (g.w === 'a' ? ' selected' : '') + '>' + esc(A.name) + '</option>' +
+      '<option value="b"' + (g.w === 'b' ? ' selected' : '') + '>' + esc(B.name) + '</option></select>' +
+      '<input type="text" data-gi="' + i + '" data-gk="' + k + '" data-gt="1" placeholder="mm:ss" maxlength="7" value="' + fmtT(g.t) + '"></div>';
+  }).join('') + '</div>';
+}
+function boOpts(sel) { return [1, 2, 3, 5].map(function (b) { return '<option value="' + b + '"' + (b === sel ? ' selected' : '') + '>Bo' + b + '</option>'; }).join(''); }
+function teamOpts(sel) { return S.teams.map(function (t) { return '<option value="' + t.id + '"' + (t.id === sel ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join(''); }
+function updHead() { $('#ttl').textContent = 'ROV ทีมชาย · ตารางคะแนน ' + S.group + ' (' + S.teams.length + ' ทีม)'; }
+
+/* ---------- บันทึก ---------- */
+var timer;
+function dirty(ms) {
+  $('#st').textContent = 'กำลังบันทึก…'; $('#st').style.color = '#ffd34d';
+  clearTimeout(timer); timer = setTimeout(save, ms == null ? 300 : ms);
+}
+var saveQueue = Promise.resolve(true), conflict = false;
+function save() {
+  saveQueue = saveQueue.then(function () {
+    if (conflict) return false;
+    return fetch('/api/state', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(S) })
+      .then(function (r) { if (r.status === 409) { conflict = true; throw new Error('ข้อมูลถูกแก้ไขจากเครื่องอื่น กรุณาโหลดหน้าใหม่ก่อนแก้ไขต่อ'); } if (!r.ok) throw new Error('บันทึกไม่สำเร็จ กรุณาตรวจสอบข้อมูลและสิทธิ์'); return r.json(); })
+      .then(function (d) { S._revision = d.state._revision; T = d.table; preview(); $('#st').textContent = 'บันทึกแล้ว ✓'; $('#st').style.color = '#8fe388'; return true; })
+      .catch(function (e) { $('#st').textContent = e.message; $('#st').style.color = '#ff6b7a'; return false; });
+  });
+  return saveQueue;
+}
+
+/* ---------- แท็บ ---------- */
+function showTab(t) {
+  tab = t;
+  $$('#tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.t === t); });
+  $$('.pane').forEach(function (p) { p.classList.toggle('on', p.id === 'p-' + t); });
+  if (t === 'res') { buildRoundTabs(); buildMatches(); preview(); }
+  if (t === 'log') loadLog();
+  $$('#p-obs iframe[data-src]').forEach(function (frame) {
+    if (t === 'obs') { if (!frame.getAttribute('src')) frame.setAttribute('src', frame.dataset.src); }
+    else if (frame.getAttribute('src')) frame.removeAttribute('src');
+  });
+  if (t === 'obs') fitFrames();
+}
+$('#tabs').onclick = function (e) { var b = e.target.closest('button'); if (b) showTab(b.dataset.t); };
+
+/* ---------- ผลแมตช์ ---------- */
+function curRound() { return S.rounds[S.round - 1]; }
+var curPair = 0;   // คู่ที่กำลังกรอกอยู่ในแมตช์ที่เลือก
+function updNav() {
+  var rd = curRound(), n = rd ? rd.matches.length : 0, last = curPair >= n - 1, more = S.round < S.rounds.length;
+  $('#navbar').innerHTML = '<button id="navPrev"' + (curPair === 0 && S.round === 1 ? ' disabled' : '') + '>◀ ก่อนหน้า</button>' +
+    '<span class="navinfo">M' + S.round + ' · คู่ ' + (n ? curPair + 1 : 0) + '/' + n + '</span>' +
+    '<button id="navNext"' + (last && !more ? ' disabled' : '') + '>' + (!last ? 'ถัดไป ▶' : more ? 'ไป M' + (S.round + 1) + ' คู่ 1 ▶' : 'ครบทุกแมตช์แล้ว') + '</button>';
+}
+// ถัดไป: คู่ต่อไปในแมตช์เดียวกัน → จบคู่สุดท้ายแล้วไปคู่ 1 ของแมตช์ถัดไป
+function goNext() {
+  var rd = curRound(), n = rd ? rd.matches.length : 0;
+  if (curPair < n - 1) curPair++;
+  else if (S.round < S.rounds.length) { S.round++; curPair = 0; dirty(150); }
+  else return;
+  buildRoundTabs(); buildMatches(true);
+}
+function goPrev() {
+  if (curPair > 0) curPair--;
+  else if (S.round > 1) { S.round--; curPair = Math.max(0, curRound().matches.length - 1); dirty(150); }
+  else return;
+  buildRoundTabs(); buildMatches(true);
+}
+$('#navbar').onclick = function (e) {
+  var b = e.target.closest('button'); if (!b || b.disabled) return;
+  if (b.id === 'navNext') goNext(); else if (b.id === 'navPrev') goPrev();
+};
+document.addEventListener('keydown', function (e) {   // ลูกศร ← → ใช้เลื่อนคู่ได้ (เมื่อไม่ได้พิมพ์อยู่)
+  if (tab !== 'res' || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+  if (e.key === 'ArrowRight') goNext(); else if (e.key === 'ArrowLeft') goPrev();
+});
+function isFinal(m) {
+  if (m.sa === null || m.sb === null) return false;
+  if (m.bo === 2) return m.sa + m.sb === 2;
+  return Math.max(m.sa, m.sb) === NEED[m.bo] && Math.min(m.sa, m.sb) < NEED[m.bo];
+}
+function setBo(m, b) {
+  m.bo = b;
+  if (m.sa !== null && (m.sa > NEED[b] || m.sb > NEED[b] || m.sa + m.sb > maxG(b))) { m.sa = null; m.sb = null; }
+  ensureGames(m); syncGames(m);
+}
+function rebuild() { buildRoundTabs(); buildMatches(); buildLinks(); updHead(); }
+function buildRoundTabs() {
+  var h = '';
+  S.rounds.forEach(function (r, i) {
+    var n = i + 1, t = r.matches.length, d = r.matches.filter(isFinal).length;
+    h += '<button class="rt' + (n === S.round ? ' on' : '') + (t && d === t ? ' full' : '') + '" data-r="' + n + '">M' + n + '<small>' + d + '/' + t + '</small></button>';
+  });
+  h += '<button class="rt add" id="addRound">+<small>เพิ่มแมตช์</small></button>';
+  $('#rtabs').innerHTML = h;
+}
+$('#rtabs').onclick = function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'addRound') { S.rounds.push({ matches: [] }); S.round = S.rounds.length; rebuild(); dirty(100); return; }
+  S.round = +b.dataset.r; curPair = 0; dirty(150); buildRoundTabs(); buildMatches();
+};
+function addPair() {
+  var rd = curRound();
+  if (S.teams.length < 2) { alert('ต้องมีอย่างน้อย 2 ทีม'); return; }
+  var used = {}; rd.matches.forEach(function (m) { used[m.a] = 1; used[m.b] = 1; });
+  var free = S.teams.filter(function (t) { return !used[t.id]; }), pool = free.length >= 2 ? free : S.teams;
+  rd.matches.push({ a: pool[0].id, b: pool[1].id, bo: rd.matches.length ? rd.matches[rd.matches.length - 1].bo : S.defaultBo, sa: null, sb: null });
+  buildRoundTabs(); buildMatches(); dirty(100);
+}
+function delRound() {
+  if (!confirm('ลบแมตช์ M' + S.round + ' พร้อมคู่แข่งและผลทั้งหมดในแมตช์นี้?')) return;
+  S.rounds.splice(S.round - 1, 1);
+  S.round = Math.max(1, Math.min(S.round, S.rounds.length));
+  rebuild(); dirty(100);
+}
+$('#rbar').onclick = function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'addPair') addPair(); else if (b.id === 'delRound') delRound();
+};
+$('#rbar').oninput = function (e) {
+  if (e.target.id !== 'roundLabel') return;
+  curRound().label = e.target.value.trim();
+  dirty();
+};
+$('#rbar').onchange = function (e) {
+  if (e.target.id !== 'roundBo' || !e.target.value) return;
+  var v = +e.target.value;
+  curRound().matches.forEach(function (m) { setBo(m, v); });
+  buildRoundTabs(); buildMatches(); dirty(120);
+};
+function sbox(i, side, val, name) {
+  return '<div class="sg"><div class="sl">' + esc(name) + '</div>' +
+    '<button class="pm minus" data-i="' + i + '" data-s="' + side + '" data-act="-">−</button>' +
+    '<div class="sv' + (val === null ? ' empty' : '') + '">' + (val === null ? '-' : val) + '</div>' +
+    '<button class="pm plus" data-i="' + i + '" data-s="' + side + '" data-act="+">+</button></div>';
+}
+function buildMatches(scroll) {
+  var rd = curRound();
+  if (!rd) {
+    updNav();
+    $('#rbar').innerHTML = '';
+    $('#matches').innerHTML = '<div class="card">ยังไม่มีแมตช์ กดปุ่ม "+ เพิ่มแมตช์" ด้านบน</div>';
+    return;
+  }
+  curPair = Math.max(0, Math.min(curPair, rd.matches.length - 1));
+  var bos = rd.matches.map(function (m) { return m.bo; });
+  var same = bos.length > 0 && bos.every(function (b) { return b === bos[0]; });
+  $('#rbar').innerHTML = '<div class="card row2"><b>แมตช์ M' + S.round + '</b><span class="note" style="margin:0">ใช้ Bo ทั้งแมตช์</span>' +
+    '<select id="roundBo">' + (bos.length && !same ? '<option value="">– ผสม –</option>' : '') + boOpts(same ? bos[0] : (bos.length ? 0 : S.defaultBo)) + '</select>' +
+    '<button id="addPair">+ เพิ่มคู่</button><button id="delRound" class="danger">ลบแมตช์ M' + S.round + '</button></div>' +
+    '<label class="card" style="display:block;margin-top:8px">หัวข้อแถบแมตช์ใน OBS' +
+    '<input id="roundLabel" type="text" maxlength="80" placeholder="MATCH ' + S.round + '" value="' + esc(rd.label || '') + '">' +
+    '<span class="note">เว้นว่างเพื่อใช้ชื่อเดิม · ระบบเติม Best of ตาม Bo ให้อัตโนมัติ</span></label>';
+  $('#matches').innerHTML = rd.matches.map(function (m, i) {
+    ensureGames(m);
+    var A = tm(m.a), B = tm(m.b), cur = m.sa === null ? '' : m.sa + '-' + m.sb;
+    var q = RES(m.bo).map(function (x) {
+      var k = x[0] + '-' + x[1];
+      return '<button data-i="' + i + '" data-q="' + k + '" class="' + (cur === k ? 'on' : '') + '">' + x[0] + ' - ' + x[1] + '</button>';
+    }).join('');
+    var live = m.sa !== null && !isFinal(m) ? '<div class="note" style="grid-column:1/-1;text-align:center;margin:0;color:#ffd34d">กำลังแข่ง · ยังไม่นับคะแนน</div>' : '';
+    return '<div class="mc' + (i === curPair ? ' act' : '') + '" data-ci="' + i + '"><div class="mh"><b>คู่ ' + (i + 1) + '</b><select data-ta="' + i + '">' + teamOpts(m.a) + '</select><span>VS</span><select data-tb="' + i + '">' + teamOpts(m.b) +
+      '</select><select data-bo="' + i + '">' + boOpts(m.bo) + '</select><button class="danger" data-del="' + i + '">ลบคู่</button></div>' +
+      '<div class="mt">' +
+      '<div class="tn' + (m.sa !== null && m.sa > m.sb ? ' win' : '') + '"><span class="dot" style="background:' + tcolId(m.a) + '"></span><span class="nm">' + esc(A.name) + '</span></div>' +
+      '<div class="tn right' + (m.sa !== null && m.sb > m.sa ? ' win' : '') + '"><span class="dot" style="background:' + tcolId(m.b) + '"></span><span class="nm">' + esc(B.name) + '</span></div>' +
+      '<div class="srow">' + sbox(i, 'a', m.sa, A.name) + '<div class="colon">:</div>' + sbox(i, 'b', m.sb, B.name) + '</div>' + live +
+      '</div>' + gameRows(m, i, A, B) + '<div class="qk"><span class="lbl">ปุ่มลัด Bo' + m.bo + '</span>' + q +
+      '<button data-i="' + i + '" data-q="clear">ล้าง</button></div></div>';
+  }).join('') || '<div class="card">แมตช์นี้ยังไม่มีคู่ กดปุ่ม "+ เพิ่มคู่" ด้านบน</div>';
+  updNav();
+  if (scroll) { var a = $('#matches .mc.act'); if (a) a.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+}
+$('#matches').onclick = function (e) {
+  var card = e.target.closest('.mc');
+  if (card && +card.dataset.ci !== curPair) {   // แตะการ์ดไหน = เลือกคู่นั้นเป็นคู่ปัจจุบัน
+    curPair = +card.dataset.ci;
+    $$('#matches .mc').forEach(function (c, j) { c.classList.toggle('act', j === curPair); });
+    updNav();
+  }
+  var b = e.target.closest('button'); if (!b) return;
+  var rd = curRound(), m = rd.matches[+b.dataset.i];
+  if (b.dataset.del != null) rd.matches.splice(+b.dataset.del, 1);
+  else if (!m) return;
+  else if (b.dataset.act) {
+    if (m.sa === null || m.sb === null) { m.sa = m.sa || 0; m.sb = m.sb || 0; }
+    var k = b.dataset.s === 'a' ? 'sa' : 'sb';
+    var inc = b.dataset.act === '+';
+    if (inc && m.sa + m.sb >= maxG(m.bo)) return;
+    m[k] = Math.max(0, Math.min(NEED[m.bo], m[k] + (inc ? 1 : -1)));
+    syncGames(m);
+  } else if (b.dataset.q) {
+    if (b.dataset.q === 'clear') { m.sa = null; m.sb = null; ensureGames(m); m.games.forEach(function (g) { g.w = ''; g.t = null; }); }
+    else { var x = b.dataset.q.split('-'); m.sa = +x[0]; m.sb = +x[1]; syncGames(m); }
+  } else return;
+  buildRoundTabs(); buildMatches(); dirty(120);
+};
+$('#matches').onchange = function (e) {
+  var el = e.target, rd = curRound(), m;
+  if (el.dataset.gk != null) {   // เวลา / ผู้ชนะรายเกม
+    var mm = rd.matches[+el.dataset.gi], k = +el.dataset.gk;
+    if (el.dataset.gt) {
+      var v = parseT(el.value);
+      if (v === undefined) alert('ใส่เวลาเป็น mm:ss เช่น 12:34'); else mm.games[k].t = v;
+      el.value = fmtT(mm.games[k].t); dirty(150); return;
+    }
+    var old = mm.games[k].w; mm.games[k].w = el.value;
+    var ca = 0, cb = 0; mm.games.forEach(function (g) { if (g.w === 'a') ca++; if (g.w === 'b') cb++; });
+    if (ca > NEED[mm.bo] || cb > NEED[mm.bo]) { alert('ทีมเดียวชนะเกินจำนวนเกมของ Bo นี้ไม่ได้'); mm.games[k].w = old; }
+    else if (ca + cb === 0) { mm.sa = null; mm.sb = null; }
+    else { mm.sa = ca; mm.sb = cb; }
+    buildRoundTabs(); buildMatches(); dirty(120); return;
+  }
+  if (el.dataset.ta != null || el.dataset.tb != null) {
+    var left = el.dataset.ta != null;
+    m = rd.matches[+(left ? el.dataset.ta : el.dataset.tb)];
+    var old = left ? m.a : m.b;
+    if (left) m.a = +el.value; else m.b = +el.value;
+    if (m.a === m.b) { alert('เลือกทีมเดียวกันทั้งสองฝั่งไม่ได้'); if (left) m.a = old; else m.b = old; }
+  } else if (el.dataset.bo != null) setBo(rd.matches[+el.dataset.bo], +el.value);
+  else return;
+  buildRoundTabs(); buildMatches(); dirty(120);
+};
+function genRR() {
+  var ids = S.teams.map(function (t) { return t.id; });
+  if (ids.length < 2) { alert('ต้องมีอย่างน้อย 2 ทีม'); return; }
+  if (ids.length % 2) ids.push(0);
+  var n = ids.length, rounds = [];
+  for (var r = 0; r < n - 1; r++) {
+    var ms = [];
+    for (var i = 0; i < n / 2; i++) { var a = ids[i], b = ids[n - 1 - i]; if (a && b) ms.push({ a: a, b: b, bo: S.defaultBo, sa: null, sb: null }); }
+    rounds.push({ matches: ms });
+    ids.splice(1, 0, ids.pop());
+  }
+  S.rounds = rounds; S.round = 1; rebuild(); dirty(100);
+}
+function preview() {
+  var rows = T.slice().sort(function (a, b) { return a.pos - b.pos; });
+  $('#pv').innerHTML = rows.map(function (t) {
+    return '<tr><td>' + (t.pos + 1) + '</td><td><div class="nm"><span class="dot" style="background:' + tcolId(t.id) + ';width:14px;height:14px"></span>' + esc(t.name) + '</div></td><td>' + t.match +
+      '</td><td>' + t.gw + '-' + t.gl + '</td><td>' + t.gd + '</td><td>' + (t.tl === null ? '-' : fmtT(Math.round(t.tl))) + '</td><td class="pts">' + t.pts + '</td></tr>';
+  }).join('');
+}
+function addTeam() {
+  var id = 1; S.teams.forEach(function (t) { if (t.id >= id) id = t.id + 1; });
+  S.teams.push({ id: id, name: 'TEAM ' + (S.teams.length + 1), full: '', logo: '', adj: 0, color: '' });
+  buildTeams(); buildMatches(); updHead(); dirty(100);
+}
+function delTeam(i) {
+  var t = S.teams[i];
+  if (!confirm('ลบทีม "' + t.name + '" ? คู่แข่งที่มีทีมนี้จะถูกลบด้วย')) return;
+  S.teams.splice(i, 1);
+  S.rounds.forEach(function (r) { r.matches = r.matches.filter(function (m) { return m.a !== t.id && m.b !== t.id; }); });
+  buildTeams(); rebuild(); dirty(100);
+}
+$('#addTeam').onclick = addTeam;
+
+/* ---------- ทีม & สี ---------- */
+function swatches(attr, i, list) {
+  return (list || PRESETS).map(function (c) { return '<button class="swb" ' + attr + '="' + (i == null ? '' : i) + '" data-c="' + c + '" style="background:' + c + '" title="' + c + '"></button>'; }).join('');
+}
+function buildTeams() {
+  $('#accent').value = S.theme.accent;
+  $('#accsw').innerHTML = swatches('data-asw');
+  $('#bgc').value = S.theme.bg || '#0a0610';
+  $('#bgsw').innerHTML = swatches('data-bsw', null, BGPRESETS);
+  $('#glow').checked = S.theme.glow !== false;
+  $('#transp').checked = !!S.theme.transparent;
+  $('#teams').innerHTML = S.teams.map(function (t, i) {
+    return '<div class="tc" style="--c:' + tcol(i) + '">' +
+      '<div class="th"><b>' + (i + 1) + '</b><input type="text" data-tn="' + i + '" maxlength="40" placeholder="ชื่อย่อ (บรรทัดบน)" value="' + esc(t.name) + '"><button class="danger" data-del="' + i + '">ลบทีม</button></div>' +
+      '<div style="margin-bottom:12px"><input type="text" style="width:100%" data-tf="' + i + '" maxlength="80" placeholder="ชื่อเต็ม (บรรทัดล่าง)" value="' + esc(t.full) + '"></div>' +
+      '<div class="cr"><input type="color" data-col="' + i + '" value="' + tcol(i) + '"><div class="sw">' + swatches('data-sw', i) + '</div>' +
+      '<button data-colx="' + i + '">ใช้สีธีม</button></div>' +
+      '<div class="lg"><div class="logo" data-lg="' + i + '"></div>' +
+      '<label class="btn">อัปโหลดโลโก้<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-up="' + i + '" hidden></label>' +
+      '<button data-rm="' + i + '">ลบโลโก้</button></div>' +
+      '<div class="adj"><span style="color:#aab1d6;font-size:15px">ปรับคะแนน</span><button data-adj="' + i + '" data-d="-1">−</button><span class="v" data-adjv="' + i + '">' + t.adj + '</span><button data-adj="' + i + '" data-d="1">+</button></div>' +
+      '</div>';
+  }).join('');
+  S.teams.forEach(function (t, i) { showLogo(i); });
+}
+function showLogo(i) {
+  var el = $('[data-lg="' + i + '"]'), t = S.teams[i];
+  el.innerHTML = t.logo ? '<img src="' + esc(t.logo) + '" alt="">' : 'ไม่มี';
+}
+function paintTeam(i) {
+  var card = $('#teams .tc:nth-child(' + (i + 1) + ')');
+  card.style.setProperty('--c', tcol(i));
+  var ci = $('[data-col="' + i + '"]'); if (document.activeElement !== ci) ci.value = tcol(i);
+}
+$('#accent').oninput = function () {
+  S.theme.accent = this.value; dirty(); S.teams.forEach(function (t, i) { if (!t.color) paintTeam(i); });
+};
+$('#accsw').onclick = function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  S.theme.accent = b.dataset.c; $('#accent').value = b.dataset.c; dirty();
+  S.teams.forEach(function (t, i) { if (!t.color) paintTeam(i); });
+};
+$('#bgc').oninput = function () { S.theme.bg = this.value; dirty(); };
+$('#bgsw').onclick = function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  S.theme.bg = b.dataset.c; $('#bgc').value = b.dataset.c; dirty();
+};
+$('#bgauto').onclick = function () { S.theme.bg = ''; $('#bgc').value = '#0a0610'; dirty(); };
+$('#glow').onchange = function () { S.theme.glow = this.checked; dirty(); };
+$('#transp').onchange = function () { S.theme.transparent = this.checked; dirty(); };
+var teamsEl = $('#teams');
+teamsEl.addEventListener('input', function (e) {
+  var el = e.target;
+  if (el.dataset.tf != null) { S.teams[+el.dataset.tf].full = el.value; dirty(); return; }
+  if (el.dataset.tn != null) {
+    var i = +el.dataset.tn; S.teams[i].name = el.value.trim() ? el.value : 'TEAM ' + (i + 1); dirty();
+  } else if (el.dataset.col != null) {
+    var j = +el.dataset.col; S.teams[j].color = el.value; paintTeam(j); dirty();
+  }
+});
+teamsEl.addEventListener('click', function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.sw != null) { var i = +b.dataset.sw; S.teams[i].color = b.dataset.c; paintTeam(i); dirty(); }
+  else if (b.dataset.colx != null) { var j = +b.dataset.colx; S.teams[j].color = ''; paintTeam(j); dirty(); }
+  else if (b.dataset.adj != null) {
+    var k = +b.dataset.adj; S.teams[k].adj = Math.max(-999, Math.min(999, S.teams[k].adj + Number(b.dataset.d)));
+    $('[data-adjv="' + k + '"]').textContent = S.teams[k].adj; dirty(150);
+  } else if (b.dataset.del != null) { delTeam(+b.dataset.del); } else if (b.dataset.rm != null) {
+    var m = +b.dataset.rm;
+    clearTimeout(timer); save().then(function(ok) { if (!ok) throw new Error('save'); return fetch('/api/logo/' + S.teams[m].id, { method: 'DELETE' }); }).then(function(r) { if (!r.ok) throw new Error('delete'); return r.json(); }).then(function(d) { S._revision=d.revision; S.teams[m].logo = ''; showLogo(m); }).catch(function(){ alert('ลบโลโก้ไม่สำเร็จ กรุณาโหลดหน้าใหม่แล้วลองอีกครั้ง'); });
+  }
+});
+// ปรับโลโก้ทุกไฟล์ให้เป็น 500×500 px (คงสัดส่วน ไม่ตัดภาพ เติมพื้นโปร่งใส) แล้วส่งเป็น PNG
+function toSquare(file, size) {
+  return new Promise(function (ok, no) {
+    var url = URL.createObjectURL(file), im = new Image();
+    im.onload = function () {
+      var c = document.createElement('canvas'); c.width = c.height = size;
+      var g = c.getContext('2d'), k = Math.min(size / im.width, size / im.height);
+      var w = im.width * k, h = im.height * k;
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(im, (size - w) / 2, (size - h) / 2, w, h);
+      URL.revokeObjectURL(url);
+      c.toBlob(function (b) { b ? ok(b) : no(new Error('toBlob')); }, 'image/png');
+    };
+    im.onerror = function () { URL.revokeObjectURL(url); no(new Error('load')); };
+    im.src = url;
+  });
+}
+teamsEl.addEventListener('change', function (e) {
+  var el = e.target;
+  if (el.dataset.up == null) return;
+  var f = el.files[0], i = +el.dataset.up;
+  if (!f) return;
+  if (f.size > 5 * 1024 * 1024) { alert('ไฟล์ใหญ่เกิน 5MB'); el.value = ''; return; }
+  $('#st').textContent = 'กำลังอัปโหลดโลโก้…';
+  clearTimeout(timer);
+  toSquare(f, 500)
+    .then(function (blob) { return save().then(function (ok) { if (!ok) throw new Error('save'); return fetch('/api/logo/' + S.teams[i].id, { method: 'POST', headers: { 'Content-Type': 'image/png' }, body: blob }); }); })
+    .then(function (r) { if(!r.ok) throw new Error('upload'); return r.json(); })
+    .then(function (d) {
+      if (d.error) { alert(d.error); return; }
+      S._revision = d.revision; S.teams[i].logo = d.logo; showLogo(i); $('#st').textContent = 'บันทึกแล้ว ✓';
+    })
+    .catch(function () { alert('อ่านรูปไม่ได้ ลองใช้ไฟล์ PNG/JPG/WEBP'); $('#st').textContent = ''; });
+  el.value = '';
+});
+
+/* ---------- ตั้งค่า ---------- */
+function bindSettings() {
+  $$('[data-k]').forEach(function (el) {
+    var k = el.dataset.k, v = getp(S, k);
+    if (el.type === 'checkbox') el.checked = !!v; else el.value = v;
+    el.oninput = el.onchange = function () {
+      setp(S, k, el.type === 'checkbox' ? el.checked : (el.dataset.num ? Number(el.value) : el.value)); dirty();
+    };
+  });
+}
+var PRESET = ['Kanit', 'Prompt', 'Sarabun', 'Noto Sans Thai', 'Mitr', 'Anuphan', 'Bai Jamjuree', 'Chakra Petch', 'K2D', 'IBM Plex Sans Thai', 'Athiti', 'Krub', 'Pridi', 'custom', 'same'];
+function fontExists(n) { return PRESET.indexOf(n) >= 0 || S.customFonts.some(function (f) { return f.name === n; }); }
+function cleanFont(v) { return String(v || '').replace(/[^\w\u0E00-\u0E7F \-]/g, '').trim(); }
+function buildFonts() {
+  $$('select[data-k="theme.font"],select[data-k="theme.fontHead"]').forEach(function (sel) {
+    var g = sel.querySelector('optgroup'); if (g) g.remove();
+    if (!S.customFonts.length) return;
+    g = document.createElement('optgroup'); g.label = 'ฟอนต์ที่เพิ่มไว้';
+    g.innerHTML = S.customFonts.map(function (f) { return '<option value="' + esc(f.name) + '">' + esc(f.name) + (f.url ? '' : ' (Google)') + '</option>'; }).join('');
+    sel.insertBefore(g, sel.querySelector('option[value="custom"]'));
+  });
+  $('#cfList').innerHTML = S.customFonts.map(function (f, i) {
+    return '<div class="row2" style="margin-top:6px"><span style="flex:1">' + esc(f.name) + ' <span class="note">' + (f.url ? 'ไฟล์ที่อัปโหลด' : 'Google Fonts') + '</span></span><button class="danger" data-fdel="' + i + '">ลบ</button></div>';
+  }).join('') || '<p class="note" style="margin:0">ยังไม่มีฟอนต์ที่เพิ่มไว้</p>';
+}
+$('#addG').onclick = function () {
+  var n = cleanFont($('#gfName').value); if (!n) return;
+  if (fontExists(n)) { alert('มีฟอนต์ชื่อนี้อยู่แล้ว'); return; }
+  S.customFonts.push({ name: n, url: '' }); $('#gfName').value = ''; buildFonts(); bindSettings(); dirty(100);
+};
+$('#upF').onclick = function () { $('#fontFile').click(); };
+$('#fontFile').onchange = function () {
+  var inp = this, f = inp.files[0]; if (!f) return;
+  var ext = (f.name.match(/\.(ttf|otf|woff2?)$/i) || [''])[0].toLowerCase();
+  var name = cleanFont($('#fontName').value || f.name.replace(/\.[^.]+$/, ''));
+  if (!ext) { alert('รองรับเฉพาะ .ttf .otf .woff .woff2'); inp.value = ''; return; }
+  if (!name || fontExists(name)) { alert('ชื่อฟอนต์ว่างหรือซ้ำ กรุณาตั้งชื่อใหม่ในช่อง "ตั้งชื่อฟอนต์"'); inp.value = ''; return; }
+  $('#st').textContent = 'กำลังอัปโหลดฟอนต์…'; clearTimeout(timer);
+  save().then(function (ok) { if (!ok) throw new Error('save'); return fetch('/api/font?ext=' + ext + '&name=' + encodeURIComponent(name), { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: f }); })
+    .then(function (r) { if(!r.ok) throw new Error('upload'); return r.json(); })
+    .then(function (d) {
+      if (d.error) { alert(d.error); return; }
+      S._revision = d.revision; S.customFonts.push(d.font); $('#fontName').value = ''; buildFonts(); bindSettings();
+    })
+    .catch(function () { alert('อัปโหลดไม่สำเร็จ'); })
+    .then(function () { inp.value = ''; });
+};
+$('#cfList').onclick = function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  var i = +b.dataset.fdel, f = S.customFonts[i];
+  if (!f || !confirm('ลบฟอนต์ "' + f.name + '" ?')) return;
+  S.customFonts.splice(i, 1);
+  if (S.theme.font === f.name) S.theme.font = 'Kanit';
+  if (S.theme.fontHead === f.name) S.theme.fontHead = 'same';
+  buildFonts(); bindSettings(); dirty(100);
+};
+function armed(btn, label, action) {
+  var on = false, tm;
+  btn.onclick = function () {
+    if (!on) { on = true; btn.textContent = 'กดอีกครั้งเพื่อยืนยัน'; tm = setTimeout(function () { on = false; btn.textContent = label; }, 3000); return; }
+    clearTimeout(tm); on = false; btn.textContent = label; action();
+  };
+}
+function reload(d) { S = d.state; T = d.table; buildAll(); showTab(tab); }
+function postReset(what) {
+  fetch('/api/reset', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ what: what, _revision:S._revision }) })
+    .then(function (r) { if (!r.ok) throw new Error('รีเซ็ตไม่สำเร็จ หากมีคนแก้ไขพร้อมกันให้โหลดหน้าใหม่'); return r.json(); }).then(reload).catch(function(e){alert(e.message)});
+}
+armed($('#bClr'), 'รีเซ็ตสกอร์ทั้งหมด', function () { postReset('results'); });
+armed($('#bClr2'), 'รีเซ็ตสกอร์ทั้งหมด', function () { postReset('results'); });
+armed($('#bAll'), 'รีเซ็ตทั้งหมด', function () { postReset('all'); });
+function loadLog() {
+  fetch('/api/log?limit=300').then(function (r) { return r.json(); }).then(function (d) {
+    $('#logn').textContent = 'ทั้งหมด ' + d.total + ' รายการ (แสดงล่าสุด ' + d.items.length + ')';
+    $('#logList').innerHTML = d.items.map(function (it) {
+      var t = new Date(it.t);
+      return '<div class="logrow"><span class="lt">' + t.toLocaleDateString('th-TH', { day: '2-digit', month: 'short' }) + ' ' + t.toLocaleTimeString('th-TH', { hour12: false }) + '</span><span>' + esc(it.m) + '</span></div>';
+    }).join('') || '<p class="note">ยังไม่มีประวัติ</p>';
+  });
+}
+$('#logR').onclick = loadLog;
+$('#logD').onclick = function () { location.href = '/api/log.txt'; };
+armed($('#logC'), 'ล้างประวัติ', function () { fetch('/api/log/clear', { method: 'POST' }).then(loadLog); });
+setInterval(function () { if (tab === 'log') loadLog(); }, 5000);
+armed($('#bRR'), 'สร้างตารางพบกันหมดจากทีมทั้งหมด', genRR);
+$('#bImp').onclick = function () { $('#file').click(); };
+$('#file').onchange = function () {
+  var f = this.files[0]; if (!f) return;
+  var rd = new FileReader();
+  rd.onload = function () {
+    try {
+      var obj = JSON.parse(rd.result); obj._revision = S._revision;
+      fetch('/api/state', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(obj) })
+        .then(function (r) { if (!r.ok) throw new Error('นำเข้าไม่สำเร็จ'); return r.json(); }).then(reload).catch(function(e){ alert(e.message); });
+    } catch (e) { alert('ไฟล์ JSON ไม่ถูกต้อง'); }
+  };
+  rd.readAsText(f); this.value = '';
+};
+
+/* ---------- OBS ---------- */
+$('#savePages').onclick = function (e) {
+  var b = e.target.closest('[data-save-page]');
+  if (!b || !S) return;
+  b.disabled = true;
+  clearTimeout(timer);
+  save().then(function (ok) {
+    if (!ok) return;
+    var kind = b.dataset.savePage;
+    $('#st').textContent = 'กำลังเตรียมไฟล์…';
+    return fetch('/api/export/' + kind).then(function (res) {
+      if (!res.ok) {
+        if (res.status === 404) throw new Error('เซิร์ฟเวอร์ไม่มีหน้าดาวน์โหลดนี้ (404) กรุณาเปิด Scoreboard ใหม่จาก start.bat');
+        var fallback = 'ดาวน์โหลดไม่สำเร็จ (HTTP ' + res.status + ')';
+        if (!(res.headers.get('Content-Type') || '').includes('application/json')) throw new Error(fallback);
+        return res.json().catch(function () { return {}; }).then(function (d) {
+          throw new Error((d && d.error) || fallback);
+        });
+      }
+      var name = (res.headers.get('Content-Disposition') || '').match(/filename="([^"]+)"/);
+      return res.blob().then(function (blob) {
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement('a');
+        link.href = url;
+        link.download = name ? name[1] : kind;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      });
+    }).then(function () {
+      $('#st').textContent = 'ดาวน์โหลดแล้ว ✓';
+      $('#st').style.color = '#8fe388';
+    }).catch(function (err) {
+      $('#st').textContent = err.message || 'ดาวน์โหลดไม่สำเร็จ';
+      $('#st').style.color = '#ff6b7a';
+    });
+  }).finally(function () { b.disabled = false; });
+};
+function buildLinks() {
+  var o = location.origin;
+  var items = [['ตารางคะแนน', o + '/standings'], ['แมตช์ (ตามที่เลือก)', o + '/round']];
+  $('#links').innerHTML = items.map(function (it, i) {
+    return '<div class="link"><span>' + it[0] + '</span><code>' + it[1] + '</code><button data-copy="' + i + '">คัดลอก</button></div>';
+  }).join('');
+  $$('[data-copy]').forEach(function (b) {
+    b.onclick = function () {
+      var txt = items[+b.dataset.copy][1];
+      var done = function () { b.textContent = 'คัดลอกแล้ว'; setTimeout(function () { b.textContent = 'คัดลอก'; }, 1200); };
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done, function () {}); else done();
+    };
+  });
+}
+function fitFrames() {
+  $$('.fr').forEach(function (w) {
+    var s = w.clientWidth / 1920;
+    w.firstElementChild.style.transform = 'scale(' + s + ')';
+    w.style.height = (1080 * s) + 'px';
+  });
+}
+addEventListener('resize', fitFrames);
+
+/* ---------- เริ่มต้น ---------- */
+function buildAll() { buildFonts(); bindSettings(); buildTeams(); buildLinks(); updHead(); }
+fetch('/api/state', { cache: 'no-store' }).then(function (r) { return r.json(); })
+  .then(function (d) {
+    S = d.state; T = d.table; buildAll(); showTab('res');
+    $('#st').textContent = 'บันทึกแล้ว ✓';
+  })
+  .catch(function () { $('#st').textContent = 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้'; $('#st').style.color = '#ff6b7a'; });
+</script>
+</body>
+</html>
